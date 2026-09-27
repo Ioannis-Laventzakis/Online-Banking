@@ -9,14 +9,17 @@
 <div class="container mt-5">
     <div class="text-center">
         <h1 class="mb-4">Sign Up</h1>
-        <form th:action="@{/signup}" method="post" class="mt-3">
+        <form th:action="@{/signup}" th:object="${form}" method="post" class="mt-3">
             <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
-                <input type="text" id="username" name="username" class="form-control" required>
+                <input type="text" id="username" th:field="*{username}" class="form-control" required minlength="3" maxlength="50">
+                <div class="text-danger" th:errors="*{username}"></div>
             </div>
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
-                <input type="password" id="password" name="password" class="form-control" required>
+                <input type="password" id="password" th:field="*{password}" class="form-control" required minlength="8" maxlength="72">
+                <div class="text-danger" th:errors="*{password}"></div>
+                <div class="text-danger" th:errors="*{passwordWithinBcryptLimit}"></div>
             </div>
             <button type="submit" class="btn btn-primary w-100">Sign Up</button>
         </form>

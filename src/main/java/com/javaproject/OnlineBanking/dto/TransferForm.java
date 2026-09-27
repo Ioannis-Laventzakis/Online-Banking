@@ -1,74 +1,49 @@
 package com.javaproject.OnlineBanking.dto;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+
+import java.math.BigDecimal;
 
 public class TransferForm {
 
-    /**
-     * The account number from which the amount will be transferred.
-     */
-    private Long fromAccountNumber;
+    @NotBlank
+    @Pattern(regexp = "\\d{12}")
+    private String fromAccount;
 
-    /**
-     * The account number to which the amount will be transferred.
-     */
-    private Long toAccountNumber;
+    @NotBlank
+    @Pattern(regexp = "\\d{12}")
+    private String toAccount;
 
-    /**
-     * The amount to be transferred.
-     */
-    private Double amount;
+    @NotNull
+    @DecimalMin(value = "0.00", inclusive = false)
+    @Digits(integer = 12, fraction = 2)
+    private BigDecimal amount;
 
-    /**
-     * Gets the account number from which the amount will be transferred.
-     *
-     * @return the from account number
-     */
-    public Long getFromAccountNumber() {
-        return fromAccountNumber;
+    public String getFromAccount() {
+        return fromAccount;
     }
 
-    /**
-     * Sets the account number from which the amount will be transferred.
-     *
-     * @param fromAccountNumber the from account number to set
-     */
-    public void setFromAccountNumber(Long fromAccountNumber) {
-        this.fromAccountNumber = fromAccountNumber;
+    public void setFromAccount(String fromAccount) {
+        this.fromAccount = fromAccount;
     }
 
-    /**
-     * Gets the account number to which the amount will be transferred.
-     *
-     * @return the to account number
-     */
-    public Long getToAccountNumber() {
-        return toAccountNumber;
+    public String getToAccount() {
+        return toAccount;
     }
 
-    /**
-     * Sets the account number to which the amount will be transferred.
-     *
-     * @param toAccountNumber the to account number to set
-     */
-    public void setToAccountNumber(Long toAccountNumber) {
-        this.toAccountNumber = toAccountNumber;
+    public void setToAccount(String toAccount) {
+        this.toAccount = toAccount;
     }
 
-    /**
-     * Gets the amount to be transferred.
-     *
-     * @return the amount to be transferred
-     */
-    public Double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    /**
-     * Sets the amount to be transferred.
-     *
-     * @param amount the amount to set
-     */
-    public void setAmount(Double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 }

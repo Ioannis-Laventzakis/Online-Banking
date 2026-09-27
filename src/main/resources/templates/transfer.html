@@ -8,18 +8,21 @@
 <body>
 <div class="container mt-4">
     <h1>Transfer Money</h1>
-    <form th:action="@{/transactions/transfer}" method="post" class="mt-3">
+    <form th:action="@{/transactions/transfer}" th:object="${form}" method="post" class="mt-3">
         <div class="mb-3">
             <label for="fromAccount" class="form-label">From Account Number</label>
-            <input type="text" id="fromAccount" name="fromAccount" class="form-control" required>
+            <input type="text" id="fromAccount" th:field="*{fromAccount}" class="form-control" required pattern="[0-9]{12}">
+            <div class="text-danger" th:errors="*{fromAccount}"></div>
         </div>
         <div class="mb-3">
             <label for="toAccount" class="form-label">To Account Number</label>
-            <input type="text" id="toAccount" name="toAccount" class="form-control" required>
+            <input type="text" id="toAccount" th:field="*{toAccount}" class="form-control" required pattern="[0-9]{12}">
+            <div class="text-danger" th:errors="*{toAccount}"></div>
         </div>
         <div class="mb-3">
             <label for="amount" class="form-label">Amount</label>
-            <input type="number" id="amount" name="amount" class="form-control" required>
+            <input type="number" id="amount" th:field="*{amount}" class="form-control" required min="0.01" step="0.01">
+            <div class="text-danger" th:errors="*{amount}"></div>
         </div>
         <button type="submit" class="btn btn-primary">Transfer</button>
     </form>

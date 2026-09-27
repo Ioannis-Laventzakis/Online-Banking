@@ -1,6 +1,7 @@
 package com.javaproject.OnlineBanking.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 
 
 @Entity
@@ -29,7 +30,12 @@ public class Account {
     /**
      * The current balance of the account.
      */
-    private double balance;
+    @Column(nullable = false, precision = 14, scale = 2)
+    private BigDecimal balance = BigDecimal.ZERO;
+
+    // Pessimistic row locks serialize monetary updates; the version also detects stale writes.
+    @Version
+    private Long version;
 
     /**
      * The user who owns the account.
@@ -88,7 +94,7 @@ public class Account {
      *
      * @return the current balance of the account
      */
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return balance;
     }
 
@@ -124,7 +130,7 @@ public class Account {
      *
      * @param balance the current balance to set
      */
-    public void setBalance(double balance) {
+    public void setBalance(BigDecimal balance) {
         this.balance = balance;
     }
 
@@ -142,7 +148,7 @@ public class Account {
      * @param balance the current balance of the account
      * @param user the user who owns the account
      */
-    public Account(String accountNumber, String accountType, double balance, User user) {
+    public Account(String accountNumber, String accountType, BigDecimal balance, User user) {
         this.accountNumber = accountNumber;
         this.accountType = accountType;
         this.balance = balance;
@@ -158,7 +164,7 @@ public class Account {
      * @param balance the current balance of the account
      * @param user the user who owns the account
      */
-    public Account(Long id, String accountNumber, String accountType, double balance, User user) {
+    public Account(Long id, String accountNumber, String accountType, BigDecimal balance, User user) {
         this.id = id;
         this.accountNumber = accountNumber;
         this.accountType = accountType;

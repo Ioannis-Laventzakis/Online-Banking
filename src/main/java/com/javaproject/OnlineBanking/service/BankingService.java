@@ -1,13 +1,10 @@
 package com.javaproject.OnlineBanking.service;
 
-import com.javaproject.OnlineBanking.model.Account;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
 
-    public interface BankingService {
-        void openNewAccount(String accountType, double initialDeposit, Long userId);
-        void depositMoney(String accountNumber, double amount);
-        void withdrawMoney(String accountNumber, double amount);
-        void transferMoney(String fromAccount, String toAccount, double amount);
-    }
+public interface BankingService {
+    void openNewAccount(String accountType, BigDecimal initialDeposit, String username);
+    void depositMoney(String accountNumber, BigDecimal amount, String username);
+    void withdrawMoney(String accountNumber, BigDecimal amount, String username);
+    void transferMoney(String fromAccount, String toAccount, BigDecimal amount, String username);
+}

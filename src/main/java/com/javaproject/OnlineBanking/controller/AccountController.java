@@ -1,46 +1,53 @@
 package com.javaproject.OnlineBanking.controller;
 
-import com.javaproject.OnlineBanking.model.User;
+import com.javaproject.OnlineBanking.dto.AccountOpeningForm;
+import com.javaproject.OnlineBanking.dto.MoneyTransactionForm;
+import com.javaproject.OnlineBanking.dto.TransferForm;
 import com.javaproject.OnlineBanking.service.BankingService;
-import com.javaproject.OnlineBanking.service.UserServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AccountController {
-    @Autowired
-    private BankingService bankingService;
 
-    @Autowired
-    private UserServiceImpl userService;
-//    @Autowired
+    private final BankingService bankingService;
+
+    public AccountController(BankingService bankingService) {
+        this.bankingService = bankingService;
+    }
+
     @GetMapping("/")
     public String showHomePage() {
-
         return "home";
     }
-//   @GetMapping("/signup")
-    @GetMapping("/openAccount")
-    public String showOpenAccountForm() {
 
+    @GetMapping("/openAccount")
+    public String showOpenAccountForm(Model model) {
+        model.addAttribute("form", new AccountOpeningForm());
         return "openAccount";
     }
-     // Add a new POST mapping for opening a new account
+
     @PostMapping("/openAccount")
     public String openNewAccount(
-            @RequestParam String accountType,
-            @RequestParam double initialDeposit,
+            @Valid @ModelAttribute("form") AccountOpeningForm form,
+            BindingResult bindingResult,
             @AuthenticationPrincipal UserDetails userDetails,
-            Model model) {
-        User user = userService.findByUsername(userDetails.getUsername());
-        bankingService.openNewAccount(accountType, initialDeposit, user.getId());
-        model.addAttribute("message", "Account successfully created!");
+            RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            return "openAccount";
+        }
+
+        // The owner comes from the authenticated principal, never from submitted form data.
+        bankingService.openNewAccount(form.getAccountType(), form.getInitialDeposit(), userDetails.getUsername());
+        redirectAttributes.addFlashAttribute("message", "Account successfully created!");
         return "redirect:/accountSuccess";
     }
 
@@ -50,37 +57,57 @@ public class AccountController {
     }
 
     @GetMapping("/transactions/deposit")
-    public String showDepositForm() {
+    public String showDepositForm(Model model) {
+        model.addAttribute("form", new MoneyTransactionForm());
         return "deposit";
     }
 
     @PostMapping("/transactions/deposit")
     public String depositMoney(
-            @RequestParam String accountNumber,
-            @RequestParam double amount) {
-        bankingService.depositMoney(accountNumber, amount);
+            @Valid @ModelAttribute("form") MoneyTransactionForm form,
+            BindingResult bindingResult,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        if (bindingResult.hasErrors()) {
+            return "deposit";
+        }
+        bankingService.depositMoney(form.getAccountNumber(), form.getAmount(), userDetails.getUsername());
         return "redirect:/";
     }
 
     @GetMapping("/transactions/withdraw")
-    public String showWithdrawForm() {
+    public String showWithdrawForm(Model model) {
+        model.addAttribute("form", new MoneyTransactionForm());
         return "withdraw";
     }
 
     @PostMapping("/transactions/withdraw")
-    public String withdrawMoney(@RequestParam String accountNumber, @RequestParam double amount) {
-        bankingService.withdrawMoney(accountNumber, amount);
+    public String withdrawMoney(
+            @Valid @ModelAttribute("form") MoneyTransactionForm form,
+            BindingResult bindingResult,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        if (bindingResult.hasErrors()) {
+            return "withdraw";
+        }
+        bankingService.withdrawMoney(form.getAccountNumber(), form.getAmount(), userDetails.getUsername());
         return "redirect:/";
     }
 
     @GetMapping("/transactions/transfer")
-    public String showTransferForm() {
+    public String showTransferForm(Model model) {
+        model.addAttribute("form", new TransferForm());
         return "transfer";
     }
 
     @PostMapping("/transactions/transfer")
-    public String transferMoney(@RequestParam String fromAccount, @RequestParam String toAccount, @RequestParam double amount) {
-        bankingService.transferMoney(fromAccount, toAccount, amount);
+    public String transferMoney(
+            @Valid @ModelAttribute("form") TransferForm form,
+            BindingResult bindingResult,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        if (bindingResult.hasErrors()) {
+            return "transfer";
+        }
+        bankingService.transferMoney(
+                form.getFromAccount(), form.getToAccount(), form.getAmount(), userDetails.getUsername());
         return "redirect:/";
     }
 }
