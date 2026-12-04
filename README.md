@@ -1,6 +1,6 @@
 # Online Banking
 
-A Spring Boot server-rendered demonstration application for basic customer banking operations. It is not intended for production use or real funds.
+A Spring Boot server-rendered demonstration application for basic customer banking operations. Users can register, open accounts, and submit deposits, withdrawals, and transfers. The current UI does not yet provide an account dashboard or transaction history. This project is not intended for production use or real funds.
 
 ## Architecture
 
@@ -13,13 +13,13 @@ A Spring Boot server-rendered demonstration application for basic customer banki
 ## Implemented features
 
 - User registration and sign-in.
-- Open an account with a zero or positive initial balance.
+- Open an account with a generated 12-digit account number and a zero or positive initial balance.
 - Deposit, withdraw, and transfer money between existing accounts.
 - Transaction amounts use `BigDecimal`, allow at most two fractional digits, and must be positive (an initial deposit may be zero).
 - Signed-in users can operate only on their own accounts. A transfer destination may belong to another user.
 - Account row locks serialize balance changes, and an entity version provides an additional stale-update guard.
 
-Account history/statements, account listing and closing, administrator features, and persisted user roles are not implemented.
+Account listing and balance display, transaction history/statements, account closing, administrator features, and persisted user roles are not implemented.
 
 ## Security approach
 
@@ -67,6 +67,7 @@ Open <http://localhost:8181>, register a user, and sign in.
 ```
 
 Tests activate the `test` profile and use an isolated in-memory H2 database; they do not require a running PostgreSQL server.
+The current tests cover amount validation, ownership checks, transfers and rollback, concurrent withdrawals, and selected authenticated MVC behavior. The concurrency test runs against H2 and does not replace PostgreSQL-specific integration testing.
 
 ## Important technical decisions
 
@@ -78,8 +79,7 @@ Tests activate the `test` profile and use an isolated in-memory H2 database; the
 ## Known limitations and planned improvements
 
 - This is a demonstration system, not a production banking platform. It lacks a transaction ledger, audit trail, idempotency protection, and reconciliation.
-- User-facing pages do not yet provide account listing, balances, or transaction history.
 - Administrator operations and role management are not implemented.
 - Hibernate `ddl-auto=update` is retained for local convenience; use versioned database migrations before deployment.
-- Expand integration/security coverage to signup/login, error rendering, and PostgreSQL-specific concurrency behavior.
+- Expand integration/security coverage to signup/login, error rendering, and concurrency behavior against PostgreSQL.
 - Add account lifecycle/state rules and stronger database-level monetary constraints before extending transaction features.
